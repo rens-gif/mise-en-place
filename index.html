@@ -26,10 +26,23 @@ header input{width:56px;text-align:center}
 #wrap .stack.l{left:-.9%;border-radius:2px 0 0 2px}#wrap .stack.r{right:-.9%;border-radius:0 2px 2px 0}
 #hint{font-size:13px;text-align:center;padding:8px 0 14px;opacity:.7}
 @media(max-width:820px){:root{--ww:min(92vw,calc((100vh - 150px)*.705))}#wrap{aspect-ratio:874/1240}header{padding:0 12px;gap:10px;font-size:13px}header span.n{display:none}}
+
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#1a2a2299;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px;opacity:1;transition:opacity .4s}
+#intro.hide{opacity:0;pointer-events:none}
+#intro .card{background:var(--cream);color:var(--green);border-radius:6px;max-width:860px;width:100%;max-height:92vh;display:flex;gap:0;overflow:hidden;box-shadow:0 30px 80px #0007}
+#intro video{display:block;height:min(80vh,640px);aspect-ratio:9/16;object-fit:cover;background:#000;flex:none}
+#intro .txt{padding:36px 36px 30px;display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+#intro h2{font:italic 400 34px/1.1 Georgia,'Times New Roman',serif;margin:0}
+#intro p{font-size:17px;line-height:1.5;margin:0}
+#intro .sig{font:italic 20px Georgia,serif}
+#intro button{align-self:flex-start;font:inherit;font-size:15px;letter-spacing:.04em;background:var(--green);color:var(--cream);border:0;border-radius:3px;padding:12px 22px;cursor:pointer;margin-top:6px}
+#intro .mute{position:absolute;top:0;left:0;margin:14px;z-index:2;background:#0008;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;border:0}
+@media(max-width:700px){#intro .card>div:first-child{width:100%}#intro .card{flex-direction:column;max-height:94vh;overflow:auto}#intro video{height:42vh;width:100%;aspect-ratio:auto;object-fit:cover}#intro .txt{padding:22px}#intro h2{font-size:26px}#intro p{font-size:15px}}
 </style></head><body>
 <header><b>Mise en Place</b><span class="n">Rens Hermans</span><span class="sp"></span><span id="pos">1 / 72</span><button id="prev" aria-label="Previous">‹</button><input id="go" inputmode="numeric" aria-label="Go to page"><button id="next" aria-label="Next">›</button></header>
 <div id="stage"><div id="wrap"><i class="stack l"></i><i class="stack r"></i><div id="book"></div><div id="rings"></div></div></div>
 <div id="hint">Scroll, swipe, drag a corner or use the arrow keys</div>
+<div id="intro" role="dialog" aria-modal="true" aria-label="A note from Rens"><div class="card"><div style="position:relative;flex:none"><video id="iv" src="intro.mp4" poster="intro.jpg" autoplay muted loop playsinline></video><button class="mute" id="mu" type="button">Sound on</button></div><div class="txt"><h2>Sorry, I didn't bring my book.</h2><p>I was so rushed and completely forgot about it. That's why it's online here, but I really printed it.</p><div class="sig">Rens</div><button id="go2" type="button">Open the book</button></div></div></div>
 <script src="page-flip.browser.js"></script>
 <script>
 const N=72,R=26,pad=n=>String(n).padStart(2,'0');
@@ -76,4 +89,13 @@ go.addEventListener('keydown',e=>{if(e.key==='Enter'){const n=Math.max(1,Math.mi
 addEventListener('keydown',e=>{if(e.target===go)return;if(['ArrowRight','PageDown'].includes(e.key))nxt();if(['ArrowLeft','PageUp'].includes(e.key))prv()});
 let acc=0,lock=0;
 document.getElementById('stage').addEventListener('wheel',e=>{e.preventDefault();if(Date.now()<lock)return;acc+=e.deltaY+e.deltaX;if(Math.abs(acc)>40){acc>0?nxt():prv();acc=0;lock=Date.now()+380}},{passive:false});
+
+(function(){const it=document.getElementById('intro'),v=document.getElementById('iv'),mu=document.getElementById('mu');
+function close(){it.classList.add('hide');try{v.pause()}catch(e){};setTimeout(()=>it.remove(),450);removeEventListener('keydown',esc,true)}
+function esc(e){if(e.key==='Escape'||e.key==='Enter'){e.stopPropagation();close()}else e.stopPropagation()}
+addEventListener('keydown',esc,true);
+document.getElementById('go2').onclick=close;it.addEventListener('click',e=>{if(e.target===it)close()});
+mu.onclick=()=>{v.muted=!v.muted;mu.textContent=v.muted?'Sound on':'Sound off';v.play().catch(()=>{})};
+it.addEventListener('wheel',e=>e.stopPropagation(),true);
+})();
 </script></body></html>
